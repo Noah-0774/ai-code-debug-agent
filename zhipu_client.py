@@ -282,11 +282,17 @@ class ZhipuClient:
             )
         else:
             rules = (
-                "Python 任务会真实运行测试。要求：① code 只包含实现代码和必要的示例/主程序，"
-                "不要包含 assert 测试；② test_code 只包含 assert 断言和 print('ALL_TESTS_PASSED')；"
-                "③ 测试优先对函数的各个返回值逐项 assert，避免在一条 assert 中比较复杂的大字典或大量手工计算的期望值；"
-                "④ 测试期望值必须仔细核对，确保与题目要求一致；如果测试失败，先判断是代码错还是测试期望值写错，"
-                "不要为了迁就错误测试而把正确代码改坏；⑤ 测试覆盖正常情况和边界情况。"
+                "Python 任务会真实运行测试。必须严格遵守："
+                "① code 只包含实现代码和必要的示例/主程序，不要包含 assert 测试；"
+                "② test_code 只包含 assert 断言和 print('ALL_TESTS_PASSED')；"
+                "③ 绝对不要在 assert 中手写你心算的复杂期望数字或大字典（例如手算平均分、手数各等级人数很容易出错）；"
+                "期望值必须在 test_code 里用 Python 表达式动态计算出来，例如："
+                "expected_avg = round(sum(students.values()) / len(students), 2)；"
+                "expected_passed = [n for n, s in students.items() if s >= 60]；"
+                "然后再写 assert result['average'] == expected_avg、assert result['passed'] == expected_passed；"
+                "④ 测试数据优先用 1—3 个学生、整十或整五的分数，先逐项 assert 每个返回值，不要用一条 assert 比较整个大字典；"
+                "⑤ 写完后逐条检查每个 assert 是否符合题目规则；如果测试失败，先判断是代码错还是测试期望值写错，"
+                "不要为了迁就错误测试而修改正确代码；⑥ 测试覆盖正常情况和边界情况（如空输入）。"
             )
         system_prompt = (
             f"你是一个严谨的 {lang_label} 编程助手。请根据用户的自然语言需求完成："
