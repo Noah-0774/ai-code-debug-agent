@@ -235,6 +235,7 @@ def debug_custom(
 def generate_code_agent(requirement: str, language: str, client, max_rounds: int = 3) -> GenerationResult:
     """自然语言生成代码：生成 → 测试/编译 → 失败反馈，最多 max_rounds 轮。"""
     last_code = ""
+    last_tests = ""
     last_error = ""
     records: List[GenerationRound] = []
 
@@ -245,6 +246,7 @@ def generate_code_agent(requirement: str, language: str, client, max_rounds: int
                 language=language,
                 last_code=last_code,
                 last_error=last_error,
+                last_tests=last_tests,
                 round_no=round_no,
             )
         except LLMError as exc:
@@ -277,6 +279,7 @@ def generate_code_agent(requirement: str, language: str, client, max_rounds: int
             return GenerationResult(False, records, code, tests, ENV_BLOCK_ERROR)
 
         last_code = code
+        last_tests = tests
         last_error = run.output or "验证未通过，但没有输出。"
 
     return GenerationResult(

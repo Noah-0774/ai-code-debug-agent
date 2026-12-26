@@ -269,6 +269,7 @@ class ZhipuClient:
         language: str,
         last_code: str = "",
         last_error: str = "",
+        last_tests: str = "",
         round_no: int = 1,
         model: Optional[str] = None,
     ) -> dict:
@@ -281,8 +282,11 @@ class ZhipuClient:
             )
         else:
             rules = (
-                "Python 任务会真实运行测试。请生成 3—5 条 assert 测试，覆盖正常情况和边界情况，"
-                "并在 test_code 末尾打印 print('ALL_TESTS_PASSED')；test_code 不要写在 code 里。"
+                "Python 任务会真实运行测试。要求：① code 只包含实现代码和必要的示例/主程序，"
+                "不要包含 assert 测试；② test_code 只包含 assert 断言和 print('ALL_TESTS_PASSED')；"
+                "③ 测试优先对函数的各个返回值逐项 assert，避免在一条 assert 中比较复杂的大字典或大量手工计算的期望值；"
+                "④ 测试期望值必须仔细核对，确保与题目要求一致；如果测试失败，先判断是代码错还是测试期望值写错，"
+                "不要为了迁就错误测试而把正确代码改坏；⑤ 测试覆盖正常情况和边界情况。"
             )
         system_prompt = (
             f"你是一个严谨的 {lang_label} 编程助手。请根据用户的自然语言需求完成："
@@ -296,8 +300,12 @@ class ZhipuClient:
         user_parts = [f"编程语言：{lang_label}", f"功能需求：\n{requirement.strip()[:4000]}"]
         if round_no > 1 and last_code.strip():
             user_parts.append("上一版代码：\n" + f"```{language}\n{last_code}\n```")
+            if last_tests.strip():
+                user_parts.append("上一版测试代码：\n" + f"```python\n{last_tests.strip()}\n```")
             user_parts.append(
-                "上一版运行测试/编译未通过，错误信息如下（请修正后重新输出全部字段）：\n"
+                "上一版运行测试/编译未通过，错误信息如下。请先逐条核对上一版测试断言中的期望值是否符合题目要求："
+                "如果测试写错，请修正 test_code；如果实现代码错，请修正 code；不要为了迁就错误测试而修改正确代码。"
+                "修正后重新输出全部字段：\n"
                 + (last_error.strip()[:2000] or "（无输出）")
             )
         else:
